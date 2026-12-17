@@ -1051,3 +1051,9 @@ body.title #app { opacity: 0; pointer-events: none; }
 .rival-note { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-muted); text-align: center; }
 .rival-note:empty { display: none; }
 .tip.rival span { background: var(--rival); }
+
+/* ---------- Bonus words ---------- */
+.tip.bonus span { background: #00897B; }
+.found-words-list .bonus-head { grid-column: 1 / -1; font-size: 12px; font-weight: 900; color: var(--text-muted); margin-top: 8px; }
+.found-words-list .word.bonus { background: #fff; border: 2px dashed #80CBC4; color: #00695C; }
+.found-words-btn .recent i { font-style: normal; color: #00897B; }

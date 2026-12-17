@@ -39,7 +39,8 @@ export function computeStats(today) {
   let tasks = 0;
   let longest = '';
   for (const [day, saved] of days) {
-    if (saved.found.length >= puzzleForDay(day).words.length) completed++;
+    const core = puzzleForDay(day).words;
+    if (saved.found.filter((w) => core.includes(w)).length >= core.length) completed++;
     if (saved.victoryShown) tasks++;
     for (const w of saved.found) if (w.length > longest.length) longest = w;
   }

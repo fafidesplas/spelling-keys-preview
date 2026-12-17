@@ -25,7 +25,7 @@ export function dateForDay(n) {
 
 export function puzzleForDay(n) {
   const idx = ((n % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
-  const [center, outer, list] = PUZZLES[idx].split('|');
+  const [center, outer, list, bonusList = ''] = PUZZLES[idx].split('|');
   const letters = new Set([center, ...outer]);
   const words = list.split(' ').map((w) => w.toUpperCase());
   const pangrams = words.filter((w) => new Set(w.toLowerCase()).size === letters.size);
@@ -34,6 +34,8 @@ export function puzzleForDay(n) {
     center: center.toUpperCase(),
     outer: outer.toUpperCase().split(''),
     words,
+    // Bonus words: valid but uncommon. Accepted and scored, not part of the total.
+    bonus: new Set(bonusList ? bonusList.split(' ').map((w) => w.toUpperCase()) : []),
     pangrams: new Set(pangrams),
   };
   puzzle.maxScore = words.reduce((sum, w) => sum + scoreWord(w, puzzle), 0);
@@ -64,8 +66,9 @@ export function checkGuess(raw, puzzle, found) {
   if (word.length < MIN_LENGTH) return { ok: false, reason: 'short' };
   if (!word.includes(puzzle.center)) return { ok: false, reason: 'center' };
   if (found.has(word)) return { ok: false, reason: 'found' };
+  if (puzzle.bonus.has(word)) return { ok: true, word, points: scoreWord(word, puzzle), pangram: false, bonus: true };
   if (!puzzle.words.includes(word)) return { ok: false, reason: 'unknown' };
-  return { ok: true, word, points: scoreWord(word, puzzle), pangram: isPangram(word, puzzle) };
+  return { ok: true, word, points: scoreWord(word, puzzle), pangram: isPangram(word, puzzle), bonus: false };
 }
 
 // ---------- progress (10 dots, like the original) ----------

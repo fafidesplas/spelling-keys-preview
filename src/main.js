@@ -40,6 +40,7 @@ const state = {
   puzzle: null,
   letters: [],
   found: new Set(),
+  bonusFound: new Set(),
   order: [],
   current: '',
   hintsRemaining: HINTS_PER_REFILL,
@@ -55,6 +56,9 @@ const state = {
 };
 
 // ---------- persistence ----------
+// state.found = puzzle words only (totals, tasks, wins, challenges); state.bonusFound = bonus
+// words; state.order = both, in the order found. The score counts both.
+const scoreNow = () => totalScore(state.order, state.puzzle);
 const puzzleKey = (p) => p.center + [...p.outer].sort().join('');
 function persist() {
   store.save(store.progressKey(state.day), {
@@ -75,8 +79,9 @@ function loadPuzzle(day, { fresh = false } = {}) {
   let saved = fresh ? null : store.load(store.progressKey(day), null);
   // If that day's puzzle was replaced in a later build, start it fresh.
   if (saved?.key && saved.key !== puzzleKey(state.puzzle)) saved = null;
-  state.order = (saved?.found || []).filter((w) => state.puzzle.words.includes(w));
-  state.found = new Set(state.order);
+  state.order = (saved?.found || []).filter((w) => state.puzzle.words.includes(w) || state.puzzle.bonus.has(w));
+  state.found = new Set(state.order.filter((w) => !state.puzzle.bonus.has(w)));
+  state.bonusFound = new Set(state.order.filter((w) => state.puzzle.bonus.has(w)));
   state.hintsRemaining = saved?.hintsRemaining ?? HINTS_PER_REFILL;
   state.hintsUsed = saved?.hintsUsed ?? 0;
   state.victoryShown = !!saved?.victoryShown;
@@ -93,7 +98,7 @@ function loadPuzzle(day, { fresh = false } = {}) {
   const outer = shuffle(state.puzzle.outer);
   state.letters = [outer[0], outer[1], outer[2], state.puzzle.center, outer[3], outer[4], outer[5]];
   if (fresh) persist();
-  state.rank = progressFor(totalScore(state.found, state.puzzle), state.puzzle).active;
+  state.rank = progressFor(scoreNow(), state.puzzle).active;
 
   renderKeyboard();
   flashCurrent();
@@ -253,7 +258,7 @@ function rejectCurrent(tip) {
 function submit() {
   if (state.inputBlocked || !state.current) return;
   audio.unlock();
-  const res = checkGuess(state.current, state.puzzle, state.found);
+  const res = checkGuess(state.current, state.puzzle, new Set(state.order));
   if (!res.ok) {
     if (res.reason === 'center') return rejectCurrent('must include the center letter');
     if (res.reason === 'short') return rejectCurrent('too short');
@@ -268,7 +273,7 @@ function submit() {
     return;
   }
 
-  state.found.add(res.word);
+  (res.bonus ? state.bonusFound : state.found).add(res.word);
   state.order.push(res.word);
   persist();
   const rankBefore = state.rank;
@@ -280,7 +285,7 @@ function submit() {
   playWordSong(res.word, res.pangram, rankedUp);
   successWaveAndClear(res.word);
   if (state.order.length === 1) updateStreak();
-  const rv = state.rival;
+  const rv = res.bonus ? null : state.rival; // challenges only track puzzle words
   const rivalHas = rv?.words.has(res.word);
   const beatNow = rv && !rv.beaten && rv.words.size > 0 && state.found.size > rv.words.size;
   if (rv) {
@@ -290,7 +295,9 @@ function submit() {
   }
   const wordR = $('wordArea').getBoundingClientRect();
   const burst = (count) => confetti($('confettiCanvas'), { count, origin: { x: (wordR.left + wordR.width / 2) / innerWidth, y: (wordR.top + wordR.height / 2) / innerHeight } });
-  if (beatNow) {
+  if (res.bonus) {
+    showTip('Bonus word!', 'bonus');
+  } else if (beatNow) {
     showTip(`You beat ${rv.name}!`, 'rival');
     burst(90);
   } else if (res.pangram) {
@@ -301,7 +308,7 @@ function submit() {
   } else if (rv && rv.words.size) {
     showTip(`${rv.name} missed this one!`, 'rival');
   } else if (rankedUp) {
-    showTip(`${progressFor(totalScore(state.found, state.puzzle), state.puzzle).name}!`, 'gold');
+    showTip(`${progressFor(scoreNow(), state.puzzle).name}!`, 'gold');
   } else if (taskDone) {
     showTip('Task complete!', 'good');
   } else {
@@ -430,7 +437,7 @@ function successWaveAndClear(word) {
 
 // ---------- progress / words / tasks ----------
 function setProgress(animate = false) {
-  const score = totalScore(state.found, state.puzzle);
+  const score = scoreNow();
   const p = progressFor(score, state.puzzle);
   const label = document.querySelector('.level-label');
   label.textContent = p.name;
@@ -475,14 +482,27 @@ function renderFound() {
     out.appendChild(div);
   });
   if (!state.found.size) out.innerHTML = '<div class="empty">No words yet. You can do it!</div>';
+  if (state.bonusFound.size) {
+    const h = document.createElement('div');
+    h.className = 'bonus-head';
+    h.textContent = 'Bonus words (extra points, not part of the total)';
+    out.appendChild(h);
+    [...state.bonusFound].sort().forEach((w) => {
+      const div = document.createElement('div');
+      div.className = 'word bonus';
+      div.textContent = w;
+      out.appendChild(div);
+    });
+  }
   const n = state.found.size;
-  document.querySelector('#wordsDropdown .btn-text').textContent = n === 1 ? '1 Word' : `${n} Words`;
-  $('wordsCount').textContent = `${n} / ${state.puzzle.words.length}`;
+  const nb = state.bonusFound.size;
+  document.querySelector('#wordsDropdown .btn-text').textContent = (n === 1 ? '1 Word' : `${n} Words`) + (nb ? ` +${nb}` : '');
+  $('wordsCount').textContent = `${n} / ${state.puzzle.words.length}${nb ? ` · ${nb} bonus` : ''}`;
   // Latest words, newest first, pangrams in gold.
   const recent = $('recentWords');
   recent.innerHTML = '';
   state.order.slice(-6).reverse().forEach((w, i) => {
-    const el = document.createElement(state.puzzle.pangrams.has(w) ? 'b' : 'span');
+    const el = document.createElement(state.puzzle.pangrams.has(w) ? 'b' : state.bonusFound.has(w) ? 'i' : 'span');
     el.textContent = (i ? ' · ' : '') + w.charAt(0) + w.slice(1).toLowerCase();
     recent.appendChild(el);
   });
@@ -589,7 +609,7 @@ function renderRivalModal(intro = false) {
       const known = state.found.has(w);
       el.className = 'rw' + (known ? ' found' : '');
       el.innerHTML = [...w].map((c) => `<i>${known ? c : ''}</i>`).join('');
-      if (known && w === state.order[state.order.length - 1]) el.classList.add('new');
+      if (known && w === [...state.found].pop()) el.classList.add('new');
       g.querySelector('.gw').appendChild(el);
     }
     box.appendChild(g);
@@ -610,7 +630,7 @@ function showRival(intro = false) {
 
 function shareText() {
   const n = state.found.size;
-  const rank = progressFor(totalScore(state.found, state.puzzle), state.puzzle).name;
+  const rank = progressFor(scoreNow(), state.puzzle).name;
   const rv = state.rival;
   const when = state.day === state.today ? "today's" : `the ${dateForDay(state.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
   const brag = rv && n > rv.words.size ? ` I beat ${rv.name}'s ${rv.words.size}!` : '';
@@ -717,7 +737,8 @@ function renderCalendarList() {
     const date = dateForDay(day);
     const saved = day === state.day ? { found: state.order } : store.load(store.progressKey(day), null);
     const total = puzzleForDay(day).words.length;
-    const found = saved?.found?.length || 0;
+    const coreWords = puzzleForDay(day).words;
+    const found = (saved?.found || []).filter((w) => coreWords.includes(w)).length;
     const pct = Math.round((found / total) * 100);
     const item = document.createElement('div');
     item.className = 'calendar-day' + (day === state.day ? ' active' : '');
@@ -824,7 +845,7 @@ function victoryWaves(color) {
 function showVictoryModal() {
   state.victoryShown = true;
   persist();
-  const score = totalScore(state.found, state.puzzle);
+  const score = scoreNow();
   $('victoryStats').innerHTML = `
     <div><span class="label">Words</span><span class="value">${state.found.size}</span></div>
     <div><span class="label">Score</span><span class="value">${score}</span></div>
@@ -843,7 +864,7 @@ function showTotalVictoryModal() {
   hide('victoryModal');
   $('totalVictoryStats').innerHTML = `
     <div><span class="label">Words</span><span class="value">${state.puzzle.words.length}</span></div>
-    <div><span class="label">Score</span><span class="value">${totalScore(state.found, state.puzzle)}</span></div>`;
+    <div><span class="label">Score</span><span class="value">${scoreNow()}</span></div>`;
   show('totalVictoryModal');
   victoryWaves(GOLD);
   audio.playVictory();

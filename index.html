@@ -6,7 +6,7 @@
     <title>Spelling Keys</title>
     <link rel="icon" href="./favicon.ico" />
     <link rel="preload" href="./assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
   </head>
   <body class="title">
     <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
@@ -161,7 +161,8 @@
                   <li><span class="n">2</span><span>Every word must use the <span class="gold"><b>gold key</b></span>. Letters can be used more than once.</span></li>
                   <li><span class="n">3</span><span>4-letter words are worth 1 point. Longer words get 1 point per letter.</span></li>
                   <li><span class="n">4</span><span>A <b>pangram</b> uses all 7 letters and earns 7 bonus points!</span></li>
-                  <li><span class="n">5</span><span>Stuck? Tap the <b>light bulb</b> for a hint. A new puzzle comes every day.</span></li>
+                  <li><span class="n">5</span><span>Found a rare word? It counts as a <b>bonus word</b>: extra points!</span></li>
+                  <li><span class="n">6</span><span>Stuck? Tap the <b>light bulb</b> for a hint. A new puzzle comes every day.</span></li>
               </ul>
               <div class="modal-actions">
                   <button id="helpPlayBtn" class="control-btn primary-btn">Let's Play!</button>
@@ -246,6 +247,6 @@
 
     <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
 
-    <script type="module" src="./src/main.js?v=8"></script>
+    <script type="module" src="./src/main.js?v=9"></script>
   </body>
 </html>
