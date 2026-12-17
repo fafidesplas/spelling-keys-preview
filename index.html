@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spelling Keys</title>
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="preload" href="./assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css?v=8" />
+  </head>
+  <body class="title">
+    <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+    <div id="app">
+      <header class="topbar">
+        <div class="level-section">
+          <span class="level-label">Beginner</span>
+        </div>
+        
+        <div class="progress-container">
+             <div class="progress-line-bg">
+                <div class="progress-line-fill" id="progressFill"></div>
+                <div class="progress-dots" id="progressDots"></div>
+             </div>
+             <div class="next-rank" id="nextRank"></div>
+        </div>
+        
+        <div class="top-icons">
+            <button id="helpBtn" class="icon-btn" aria-label="How to play">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </button>
+            <button id="hintBtn" class="icon-btn" aria-label="Hint">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21h6v-2H9v2zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .6.4 1 1 1h6c.6 0 1-.4 1-1v-2.3c1.8-1.3 3-3.3 3-5.7 0-3.9-3.1-7-7-7z"></path>
+                </svg>
+            </button>
+            <button id="calendarBtn" class="icon-btn" aria-label="Calendar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="streak-badge" id="streakBadge" hidden></span>
+            </button>
+            <button id="soundBtn" class="icon-btn" aria-label="Sound">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </button>
+        </div>
+      </header>
+
+      <main class="board">
+       <div class="board-inner">
+        <div class="word-area" id="wordArea">
+          <div id="currentWord" class="current" aria-live="off"></div>
+          <div id="placeholder" class="placeholder">Type or tap the keys</div>
+        </div>
+        <div id="tip" class="tip" aria-live="polite"><span></span></div>
+
+        <div class="keyboard-container">
+            <div class="keyboard" id="keyboard"></div>
+        </div>
+
+        <div class="controls">
+          <button id="deleteBtn" class="control-btn delete-btn" aria-label="delete" title="Delete">Delete</button>
+          <button id="shuffleBtn" class="control-btn shuffle-btn" aria-label="shuffle" title="Shuffle">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13 2.16676C14.4371 2.17148 15.8589 2.46115 17.1833 3.01901C18.5076 3.57687 19.7082 4.39184 20.7155 5.41676H16.25V7.58343H21.8216C22.355 7.58286 22.8663 7.37072 23.2435 6.99357C23.6206 6.61642 23.8328 6.10505 23.8333 5.57168V9.48766e-05H21.6667V3.3346C19.8006 1.65419 17.4872 0.551138 15.0068 0.159138C12.5264 -0.232863 9.98556 0.103019 7.69224 1.12607C5.39891 2.14913 3.45157 3.81542 2.08624 5.923C0.720913 8.03057 -0.00377452 10.4889 1.47846e-05 13.0001H2.16668C2.16984 10.1279 3.31221 7.37422 5.34318 5.34326C7.37414 3.3123 10.1278 2.16992 13 2.16676Z" fill="white"/>
+                <path d="M23.8333 13C23.8365 15.1508 23.1984 17.2537 22.0007 19.0401C20.8029 20.8265 19.0999 22.2154 17.1091 23.0293C15.1182 23.8432 12.93 24.0453 10.8238 23.6096C8.71758 23.1739 6.78905 22.1203 5.2845 20.5833H9.75001V18.4167H4.17842C3.64505 18.4172 3.13369 18.6294 2.75653 19.0065C2.37938 19.3837 2.16725 19.895 2.16667 20.4284V26H4.33334V22.6655C6.19941 24.3459 8.51284 25.449 10.9932 25.841C13.4736 26.233 16.0145 25.8971 18.3078 24.874C20.6011 23.851 22.5485 22.1847 23.9138 20.0771C25.2791 17.9695 26.0038 15.5112 26 13H23.8333Z" fill="white"/>
+            </svg>
+          </button>
+          <button id="submitBtn" class="control-btn enter-btn" aria-label="submit" title="Submit">Enter</button>
+        </div>
+
+        <div class="output">
+          <div class="words-row">
+          <button class="found-words-btn" id="wordsDropdown">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span class="btn-text">0 Words</span>
+            <span class="recent" id="recentWords"></span>
+            <span class="chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <button class="challenge-btn" id="challengeBtn" aria-label="Challenge a friend" title="Challenge a friend">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"></path>
+              <line x1="19" y1="7" x2="19" y2="13"></line><line x1="16" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </button>
+          </div>
+          <button class="rival-bar" id="rivalBar" hidden>
+            <span class="avatar" id="rivalAvatar"></span>
+            <span class="rival-text"><span class="rival-name" id="rivalName"></span><span class="rival-sub" id="rivalSub"></span></span>
+            <span class="vs-meter"><span class="vs-you" id="vsYou"></span><span class="vs-mark" id="vsMark"></span></span>
+            <span class="chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <div id="quests" class="quests"></div>
+        </div>
+       </div>
+      </main>
+
+    </div>
+
+    <div id="wordsModal" class="modal" style="display: none;">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h3>Your Words</h3>
+              <span class="sub" id="wordsCount"></span>
+              <button class="close-modal" aria-label="Close">&times;</button>
+          </div>
+          <div id="foundWordsList" class="found-words-list"></div>
+      </div>
+    </div>
+
+    <div id="calendarModal" class="modal" style="display: none;">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h3>Puzzles &amp; Stats</h3>
+              <button class="close-modal" id="closeCalendarModal" aria-label="Close">&times;</button>
+          </div>
+          <div class="calendar-scroll">
+            <div id="statsGrid" class="stats-grid"></div>
+            <div id="calendarList" class="calendar-list"></div>
+          </div>
+      </div>
+    </div>
+
+    <div id="titleScreen" class="title-screen">
+      <div class="title-card">
+        <div class="title-keys" id="titleKeys" aria-hidden="true"></div>
+        <h1 class="title-name">Spelling <span>Keys</span></h1>
+        <p class="title-tag">Make words. Play music.</p>
+        <button id="playBtn" class="control-btn play-btn">Play</button>
+        <p class="title-date" id="titleDate"></p>
+        <p class="title-streak" id="titleStreak"></p>
+      </div>
+    </div>
+
+    <div id="helpModal" class="modal" style="display: none;">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h3>How to Play</h3>
+              <button class="close-modal" id="closeHelpModal" aria-label="Close">&times;</button>
+          </div>
+          <div class="help-body">
+              <div class="help-keys" id="helpKeys"></div>
+              <ul class="help-list">
+                  <li><span class="n">1</span><span>Make words with <b>4 or more letters</b> using the keys.</span></li>
+                  <li><span class="n">2</span><span>Every word must use the <span class="gold"><b>gold key</b></span>. Letters can be used more than once.</span></li>
+                  <li><span class="n">3</span><span>4-letter words are worth 1 point. Longer words get 1 point per letter.</span></li>
+                  <li><span class="n">4</span><span>A <b>pangram</b> uses all 7 letters and earns 7 bonus points!</span></li>
+                  <li><span class="n">5</span><span>Stuck? Tap the <b>light bulb</b> for a hint. A new puzzle comes every day.</span></li>
+              </ul>
+              <div class="modal-actions">
+                  <button id="helpPlayBtn" class="control-btn primary-btn">Let's Play!</button>
+              </div>
+          </div>
+      </div>
+    </div>
+
+    <div id="shareModal" class="modal" style="display: none;">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h3>Challenge a Friend</h3>
+              <button class="close-modal" id="closeShareModal" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal-body share-body">
+              <p class="share-lead" id="shareLead"></p>
+              <label class="share-label" for="shareName">Your name (optional)</label>
+              <input id="shareName" class="share-input" maxlength="14" autocomplete="off" placeholder="e.g. Alex" />
+              <div class="share-preview" id="sharePreview"></div>
+              <div class="modal-actions">
+                  <button id="shareNativeBtn" class="control-btn primary-btn">Share</button>
+                  <a id="shareWhatsApp" class="control-btn whatsapp-btn" target="_blank" rel="noopener">WhatsApp</a>
+                  <button id="shareCopyBtn" class="control-btn secondary-btn">Copy link</button>
+              </div>
+              <input id="shareLink" class="share-link" readonly aria-label="Challenge link" />
+          </div>
+      </div>
+    </div>
+
+    <div id="rivalModal" class="modal" style="display: none;">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h3 id="rivalTitle">You vs Friend</h3>
+              <button class="close-modal" id="closeRivalModal" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal-body rival-body">
+              <p class="rival-intro" id="rivalIntro"></p>
+              <div class="rival-score" id="rivalScore"></div>
+              <div class="rival-words" id="rivalWords"></div>
+              <p class="rival-note" id="rivalNote"></p>
+              <div class="modal-actions">
+                  <button id="rivalGoBtn" class="control-btn primary-btn">Let's Go!</button>
+                  <button id="rivalBackBtn" class="control-btn secondary-btn">Challenge Back</button>
+              </div>
+          </div>
+      </div>
+    </div>
+
+    <div id="victoryModal" class="modal" style="display: none;">
+        <div class="modal-content victory-content">
+            <div class="modal-header">
+                <h3>Tasks Completed</h3>
+            </div>
+            <div class="modal-body">
+                <p>You've completed all tasks! Great job!</p>
+                <div id="victoryStats" class="victory-stats"></div>
+                <div class="modal-actions">
+                    <button id="keepPlayingBtn" class="control-btn primary-btn">Keep Playing</button>
+                    <button id="victoryChallengeBtn" class="control-btn secondary-btn">Challenge a Friend</button>
+                    <button id="victoryOtherPuzzleBtn" class="control-btn secondary-btn">Try Another Puzzle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="totalVictoryModal" class="modal" style="display: none;">
+        <div class="modal-content victory-content">
+            <div class="modal-header">
+                <h3>Puzzle Completed</h3>
+            </div>
+            <div class="modal-body">
+                <p>You found all the words in the puzzle!</p>
+                <div id="totalVictoryStats" class="victory-stats"></div>
+                <div class="modal-actions">
+                    <button id="restartBtn" class="control-btn primary-btn">Play Again</button>
+                    <button id="totalVictoryChallengeBtn" class="control-btn secondary-btn">Challenge a Friend</button>
+                    <button id="totalVictoryOtherPuzzleBtn" class="control-btn secondary-btn">Try Another Puzzle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
+
+    <script type="module" src="./src/main.js?v=8"></script>
+  </body>
+</html>
